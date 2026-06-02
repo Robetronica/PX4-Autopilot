@@ -106,6 +106,12 @@ int GZBridge::init()
 		if (!subscribeDistanceSensor(false)) {
 			return PX4_ERROR;
 		}
+		if (!subscribeDistanceSensorRight45(false)) {
+			PX4_WARN("failed to subscribe to right 45 lidar");
+		}
+		if (!subscribeDistanceSensorLeft45(false)) {
+			PX4_WARN("failed to subscribe to left 45 lidar");
+		}
 	}
 
 	if (_sim_gz_en_aspd.get()) {
@@ -263,16 +269,51 @@ bool GZBridge::subscribeLaserScan(bool required)
 	return true;
 }
 
+// Update the original function too
 bool GZBridge::subscribeDistanceSensor(bool required)
 {
 	std::string lidar_sensor = "/world/" + _world_name + "/model/" + _model_name +
-				   "/link/lidar_sensor_link/sensor/lidar/scan";
+				   "/link/lidar_multi_sensor_link/sensor/lidar/scan";  // Changed link name
 
 	if (!_node.Subscribe(lidar_sensor, &GZBridge::laserScantoLidarSensorCallback, this)) {
 		PX4_WARN("failed to subscribe to %s", lidar_sensor.c_str());
 		return required ? false : true;
 	}
 
+	return true;
+}
+
+bool GZBridge::subscribeDistanceSensorRight45(bool required)
+{
+	std::string lidar_sensor = "/world/" + _world_name + "/model/" + _model_name +
+				   "/link/lidar_multi_sensor_link/sensor/lidar_right45/scan";
+	
+	PX4_INFO("Attempting to subscribe to: %s", lidar_sensor.c_str());
+
+	if (!_node.Subscribe(lidar_sensor, &GZBridge::laserScantoLidarSensorCallbackRight45, this)) {
+		PX4_ERR("FAILED to subscribe to %s", lidar_sensor.c_str());
+		return required ? false : true;
+	}
+	
+	PX4_INFO("Successfully subscribed to %s", lidar_sensor.c_str());
+	
+	return true;
+}
+
+bool GZBridge::subscribeDistanceSensorLeft45(bool required)
+{
+	std::string lidar_sensor = "/world/" + _world_name + "/model/" + _model_name +
+				   "/link/lidar_multi_sensor_link/sensor/lidar_left45/scan";
+	
+	PX4_INFO("Attempting to subscribe to: %s", lidar_sensor.c_str());
+	
+	if (!_node.Subscribe(lidar_sensor, &GZBridge::laserScantoLidarSensorCallbackLeft45, this)) {
+		PX4_ERR("FAILED to subscribe to %s", lidar_sensor.c_str());
+		return required ? false : true;
+	}
+	
+	PX4_INFO("Successfully subscribed to %s", lidar_sensor.c_str());
+	
 	return true;
 }
 
@@ -840,7 +881,7 @@ void GZBridge::laserScantoLidarSensorCallback(const gz::msgs::LaserScan &msg)
 		report.orientation = distance_sensor_s::ROTATION_LEFT_FACING;
 
 	} else {
-		report.orientation = distance_sensor_s::ROTATION_CUSTOM;
+		report.orientation = distance_sensor_s::ROTATION_YAW_0;
 		report.q[0] = q_sensor.W();
 		report.q[1] = q_sensor.X();
 		report.q[2] = q_sensor.Y();
@@ -848,6 +889,76 @@ void GZBridge::laserScantoLidarSensorCallback(const gz::msgs::LaserScan &msg)
 	}
 
 	_distance_sensor_pub.publish(report);
+}
+
+void GZBridge::laserScantoLidarSensorCallbackRight45(const gz::msgs::LaserScan &msg)
+{
+	device::Device::DeviceId id{};
+	id.devid_s.bus_type = device::Device::DeviceBusType::DeviceBusType_SIMULATION;
+	id.devid_s.devtype = DRV_DIST_DEVTYPE_SIM;
+	id.devid_s.bus = 1;
+	id.devid_s.address = 2;  // Different address from main sensor
+
+	distance_sensor_s report{};
+	report.timestamp = hrt_absolute_time();
+	report.device_id = id.devid;
+	report.min_distance = static_cast<float>(msg.range_min());
+	report.max_distance = static_cast<float>(msg.range_max());
+	report.current_distance = static_cast<float>(msg.ranges()[0]);
+	report.variance = 0.0f;
+	report.signal_quality = -1;
+	report.type = distance_sensor_s::MAV_DISTANCE_SENSOR_LASER;
+
+	gz::msgs::Quaternion pose_orientation = msg.world_pose().orientation();
+	gz::math::Quaterniond q_sensor = gz::math::Quaterniond(
+			pose_orientation.w(),
+			pose_orientation.x(),
+			pose_orientation.y(),
+			pose_orientation.z());
+
+	// Right 45 degrees - custom orientation
+	report.orientation = distance_sensor_s::ROTATION_YAW_45;
+	report.q[0] = q_sensor.W();
+	report.q[1] = q_sensor.X();
+	report.q[2] = q_sensor.Y();
+	report.q[3] = q_sensor.Z();
+
+	_distance_sensor_right45_pub.publish(report);
+}
+
+void GZBridge::laserScantoLidarSensorCallbackLeft45(const gz::msgs::LaserScan &msg)
+{
+	device::Device::DeviceId id{};
+	id.devid_s.bus_type = device::Device::DeviceBusType::DeviceBusType_SIMULATION;
+	id.devid_s.devtype = DRV_DIST_DEVTYPE_SIM;
+	id.devid_s.bus = 1;
+	id.devid_s.address = 3;  // Different address from other sensors
+
+	distance_sensor_s report{};
+	report.timestamp = hrt_absolute_time();
+	report.device_id = id.devid;
+	report.min_distance = static_cast<float>(msg.range_min());
+	report.max_distance = static_cast<float>(msg.range_max());
+	report.current_distance = static_cast<float>(msg.ranges()[0]);
+	report.variance = 0.0f;
+	report.signal_quality = -1;
+	report.type = distance_sensor_s::MAV_DISTANCE_SENSOR_LASER;
+
+	gz::msgs::Quaternion pose_orientation = msg.world_pose().orientation();
+	gz::math::Quaterniond q_sensor = gz::math::Quaterniond(
+			pose_orientation.w(),
+			pose_orientation.x(),
+			pose_orientation.y(),
+			pose_orientation.z());
+
+	// Left 45 degrees - custom orientation
+	report.orientation = distance_sensor_s::ROTATION_YAW_315;
+	report.q[0] = q_sensor.W();
+	report.q[1] = q_sensor.X();
+	report.q[2] = q_sensor.Y();
+	report.q[3] = q_sensor.Z();
+
+	_distance_sensor_left45_pub.publish(report);
 }
 
 void GZBridge::laserScanCallback(const gz::msgs::LaserScan &msg)

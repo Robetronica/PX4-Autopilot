@@ -1,6 +1,12 @@
 CONFIG:
   default: px4_sitl_default
   choices:
+    holybro_kakuteh7mini_default:
+      short: holybro_kakuteh7mini (HITL)
+      long: Holybro Kakute H7 Mini - HITL board firmware
+      buildType: MinSizeRel
+      settings:
+        CONFIG: holybro_kakuteh7mini_default
     px4_sitl_default:
       short: px4_sitl_default
       buildType: RelWithDebInfo

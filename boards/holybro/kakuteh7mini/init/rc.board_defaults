@@ -40,3 +40,48 @@ param set-default COM_ARM_SDCARD 0
 
 # Disable logging
 param set-default SDLOG_BACKEND 0
+
+#------------------------------------------------------------------------------
+# HITL setup (kakuteh7mini-hitl branch)
+#
+# Repurpose this board as a Hardware-In-The-Loop target:
+#   - sim sensor data IN / motor data OUT over USB-CDC (/dev/ttyACMx)
+#   - QGroundControl over TEL1 (MAV_0)
+#   - companion computer over TEL2 (MAV_1)
+# The H743's ~1 MB RAM comfortably runs all three MAVLink instances at once.
+# These set-defaults run after the stock defaults above, so the last value wins
+# and overrides them.
+#------------------------------------------------------------------------------
+
+# HIL Quadcopter X. The airframe itself does "param set SYS_HITL 1" plus the HIL
+# actuator mapping (HIL_ACT_FUNC1..4) and quad geometry, so selecting it is what
+# puts the board into HITL. Overrides the stock 4050 (Generic 250 Racer).
+param set-default SYS_AUTOSTART 1001
+
+# The simulator streams a magnetometer in HIL_SENSOR, so use it (the stock board
+# default SYS_HAS_MAG 0 is for the real mag-less hardware). Without a mag, EKF2
+# yaw is unobservable at rest pre-arm.
+param set-default SYS_HAS_MAG 1
+
+# Single (simulated) IMU -> single-EKF. The multi-EKF selector treats a missing
+# estimator_selector_status as "ekf2 missing data", which blocks arming in HITL.
+param set-default SENS_IMU_MODE 1
+
+# TEL1 = QGroundControl (normal GCS profile). Keep the baud <= 57600: PX4 turns a
+# link into a HIL link only when its datarate (= baud/20) exceeds 5000 B/s, i.e.
+# baud > ~100 kbit/s. At 57600 (datarate 2880) TEL1 stays UNDER that gate, so it
+# never carries the 200 Hz HIL_ACTUATOR_CONTROLS stream that would otherwise hog
+# the link.
+param set-default MAV_0_CONFIG 101
+param set-default MAV_0_MODE 0
+param set-default SER_TEL1_BAUD 57600
+
+# TEL2 = companion computer (onboard profile, e.g. MAVSDK/ROS).
+param set-default MAV_1_CONFIG 102
+param set-default MAV_1_MODE 2
+param set-default SER_TEL2_BAUD 921600
+
+# USB-CDC is the simulator link and needs no MAV_x_CONFIG: SYS_USB_AUTO=2
+# (default) auto-starts MAVLink on /dev/ttyACMx when the host connects, and USB
+# always clears the HIL datarate gate (datarate hardcoded to 100000), so it
+# carries HIL_SENSOR in / HIL_ACTUATOR_CONTROLS out.

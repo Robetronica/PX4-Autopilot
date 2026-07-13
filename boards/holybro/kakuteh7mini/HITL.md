@@ -24,8 +24,12 @@ Standalone:
 ```
 export GZ_SIM_RESOURCE_PATH=$PWD/Tools/simulation/gz/models
 gz sim -r <DroneStack>/tools/gz/hitl_walls_lidar.sdf   # or hitl_x500.sdf
-<DroneStack>/tools/gz_hitl_bridge.py -d /dev/ttyACM0 -b 921600 -v
+<DroneStack>/tools/gz_hitl_bridge.py -d /dev/serial/by-id/usb-Holybro_PX4_KakuteH7Mini-nand_0-if00 -b 921600 -v
 ```
+The bridge now defaults to that `by-id` path already, so `-d` can usually be omitted --
+it's spelled out here because raw `/dev/ttyACMx` numbering is *not* stable: it depends
+on USB enumeration order, so a debugger's virtual COM port (e.g. ST-Link) can end up
+at `ttyACM0` and silently take the slot the board had last boot.
 
 ## Lidar model
 The `x500_lidar_multi_front` model comes from the `Tools/simulation/gz`

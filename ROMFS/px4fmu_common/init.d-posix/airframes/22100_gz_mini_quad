@@ -1,0 +1,25 @@
+#!/bin/sh
+#
+# @name Gazebo mini quad (4 inch)
+#
+# @type Quadrotor
+#
+
+PX4_SIM_MODEL=${PX4_SIM_MODEL:=mini_quad}
+
+. ${R}etc/init.d-posix/airframes/4001_gz_x500
+
+# Control-allocation geometry: measured 4-inch frame (FRD, X fwd / Y right).
+# M1 front-right, M2 back-left, M3 front-left, M4 back-right. The Gazebo model
+# mirrors Y (ENU), so its rotor poses are the negative-Y of these PY values.
+param set-default CA_ROTOR0_PX 0.06
+param set-default CA_ROTOR0_PY 0.08
+param set-default CA_ROTOR1_PX -0.06
+param set-default CA_ROTOR1_PY -0.07
+param set-default CA_ROTOR2_PX 0.06
+param set-default CA_ROTOR2_PY -0.08
+param set-default CA_ROTOR3_PX -0.06
+param set-default CA_ROTOR3_PY 0.07
+
+# 0.30 kg, ~6:1 thrust-to-weight => hover near 30% throttle.
+param set-default MPC_THR_HOVER 0.30

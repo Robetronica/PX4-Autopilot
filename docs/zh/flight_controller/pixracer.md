@@ -30,7 +30,7 @@ This autopilot is [supported](../flight_controller/autopilot_pixhawk_standard.md
 - OneShot PWM out (configurable)
 - Optional: Safety switch and buzzer
 
-## 购买渠道
+## Where to Buy {#store}
 
 Pixracer Pro is available from the [store.3dr.com](https://store.3dr.com/pixracer-pro/).
 
@@ -190,7 +190,7 @@ For information about using this port see:
 
 | UART   | 设备         | Port                              |
 | ------ | ---------- | --------------------------------- |
-| UART   | UART       | WiFi (ESP8266) |
+| UART1  | /dev/ttyS0 | WiFi (ESP8266) |
 | USART2 | /dev/ttyS1 | TELEM1 (流控)    |
 | USART3 | /dev/ttyS2 | TELEM2 (流控)    |
 | UART4  |            |                                   |
@@ -217,7 +217,7 @@ It is pre-built and automatically installed by _QGroundControl_ when appropriate
 
 To [build PX4](../dev_setup/building_px4.md) for this target:
 
-```
+```sh
 make px4_fmu-v4_default
 ```
 

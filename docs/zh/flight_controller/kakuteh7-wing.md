@@ -13,7 +13,7 @@ The [Holybro Kakute H743 Wing](https://holybro.com/products/kakute-h743-wing) is
 This flight controller is [manufacturer supported](../flight_controller/autopilot_manufacturer_supported.md).
 :::
 
-## 购买渠道
+## Where to Buy {#store}
 
 The board can be bought from one of the following shops (for example):
 
@@ -43,7 +43,7 @@ Download the [holybro_kakuteh7-wing.hex](https://github.com/PX4/PX4-Autopilot/ra
 
 To [build PX4](../dev_setup/building_px4.md) for this target:
 
-```
+```sh
 make holybro_kakuteh7-wing_default
 ```
 
@@ -58,7 +58,7 @@ Firmware can be manually installed in any of the normal ways:
 
 - Build and upload the source:
 
-  ```
+  ```sh
   make holybro_kakuteh7-wing_default upload
   ```
 
@@ -69,7 +69,7 @@ Firmware can be manually installed in any of the normal ways:
 
 | UART   | 设备         | Port                        | Default function |
 | ------ | ---------- | --------------------------- | ---------------- |
-| USART1 | UART       | GPS 1                       | GPS1             |
+| USART1 | /dev/ttyS0 | GPS 1                       | GPS1             |
 | USART2 | /dev/ttyS1 | R2, T2                      | GPS2             |
 | USART3 | /dev/ttyS2 | R3, T3                      | TELEM1           |
 | UART5  | /dev/ttyS3 | R5, T5                      | TELEM2           |

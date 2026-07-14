@@ -11,6 +11,10 @@ It is based on the **Pixhawk-project FMUv3** open hardware design and runs **PX4
 
 ![ThePeach_R1](../../assets/flight_controller/thepeach_r1/main.png)
 
+:::info
+This flight controller is [manufacturer supported](../flight_controller/autopilot_manufacturer_supported.md).
+:::
+
 ## 产品规格
 
 - Main Processor: STM32F427VIT6
@@ -56,7 +60,7 @@ It is based on the **Pixhawk-project FMUv3** open hardware design and runs **PX4
 
 | UART   | 设备         | Port                                          |
 | ------ | ---------- | --------------------------------------------- |
-| USART1 | UART       | IO Processor Debug                            |
+| USART1 | /dev/ttyS0 | IO Processor Debug                            |
 | USART2 | /dev/ttyS1 | TELEM1 (流控)                |
 | USART3 | /dev/ttyS2 | TELEM2 (Raspberry pi cm3+) |
 | UART4  | /dev/ttyS3 | GPS1                                          |

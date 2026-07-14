@@ -47,9 +47,7 @@ This autopilot is [supported](../flight_controller/autopilot_pixhawk_standard.md
 - High-power, multi-tone piezo audio indicator
 - microSD card for high-rate logging over extended periods of time
 
-<a id="stores"></a>
-
-## 购买渠道
+## Where to Buy {#store}
 
 [Cube Black](https://www.cubepilot.com/#/reseller/list) (Reseller list)
 
@@ -126,7 +124,7 @@ Board schematics and other documentation can be found here: [The Cube Project](h
 
 | UART   | 设备         | Port                           |
 | ------ | ---------- | ------------------------------ |
-| USART1 | UART       | <!-- IO debug? -->             |
+| USART1 | /dev/ttyS0 | <!-- IO debug? -->             |
 | USART2 | /dev/ttyS1 | TELEM1 (流控) |
 | USART3 | /dev/ttyS2 | TELEM2 (流控) |
 | UART4  | /dev/ttyS3 | GPS1                           |
@@ -155,7 +153,7 @@ It is pre-built and automatically installed by _QGroundControl_ when appropriate
 
 To [build PX4](../dev_setup/building_px4.md) for this target:
 
-```
+```sh
 make px4_fmu-v3_default
 ```
 
